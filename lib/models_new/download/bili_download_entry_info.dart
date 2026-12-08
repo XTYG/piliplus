@@ -97,7 +97,10 @@ class BiliDownloadEntryInfo with MultiSelectData {
         entries: [this],
       );
 
-  Widget moreBtn(ColorScheme colorScheme) => SizedBox(
+  Widget moreBtn(
+    ColorScheme colorScheme, {
+    VoidCallback? onSaveToGallery,
+  }) => SizedBox(
     width: 29,
     height: 29,
     child: PopupMenuButton(
@@ -109,6 +112,12 @@ class BiliDownloadEntryInfo with MultiSelectData {
         size: 18,
       ),
       itemBuilder: (_) => [
+        if (onSaveToGallery != null)
+          PopupMenuItem(
+            height: 38,
+            onTap: onSaveToGallery,
+            child: const Text('保存到相册', style: TextStyle(fontSize: 13)),
+          ),
         PopupMenuItem(
           height: 38,
           child: const Text('查看详情页', style: TextStyle(fontSize: 13)),

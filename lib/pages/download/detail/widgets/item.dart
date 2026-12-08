@@ -15,6 +15,7 @@ import 'package:PiliPlus/models_new/download/bili_download_entry_info.dart';
 import 'package:PiliPlus/pages/common/multi_select/base.dart';
 import 'package:PiliPlus/pages/download/downloading/view.dart';
 import 'package:PiliPlus/services/download/download_service.dart';
+import 'package:PiliPlus/services/download/video_gallery_export.dart';
 import 'package:PiliPlus/utils/duration_utils.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
@@ -90,6 +91,9 @@ class DetailItem extends StatelessWidget {
     final cid = entry.source?.cid ?? entry.pageData?.cid;
     final canDel = onDelete != null;
     final enableMultiSelect = controller.enableMultiSelect.value;
+    final canExport =
+        PlatformUtils.isMobile && entry.isCompleted && !enableMultiSelect;
+    void saveToGallery() => unawaited(VideoGalleryExport.save(entry));
     void onLongPress() => canDel && !enableMultiSelect
         ? showDialog(
             context: context,
@@ -97,6 +101,14 @@ class DetailItem extends StatelessWidget {
               clipBehavior: Clip.hardEdge,
               contentPadding: const EdgeInsets.symmetric(vertical: 12),
               children: [
+                if (canExport)
+                  DialogOption(
+                    onPressed: () {
+                      Get.back();
+                      saveToGallery();
+                    },
+                    child: const Text('保存到相册'),
+                  ),
                 DialogOption(
                   onPressed: () {
                     Get.back();
@@ -401,7 +413,10 @@ class DetailItem extends StatelessWidget {
                       Positioned(
                         right: 0,
                         bottom: 0,
-                        child: entry.moreBtn(theme.colorScheme),
+                        child: entry.moreBtn(
+                          theme.colorScheme,
+                          onSaveToGallery: canExport ? saveToGallery : null,
+                        ),
                       ),
                     ] else
                       Positioned(
